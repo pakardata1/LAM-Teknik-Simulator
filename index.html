@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>LAM Teknik Simulator - Unggul</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <div id="loginPage" class="login-page">
+    <section class="login-shell">
+      <aside class="login-brand">
+        <div class="brand-mark">LAM</div>
+        <div>
+          <span class="eyebrow">Simulasi Akreditasi</span>
+          <h1>Kelayakan Unggul</h1>
+          <p>Akreditasi LAM Teknik 2025<br>Acuan Prosedur 2026</p>
+        </div>
+        <div class="brand-stat">
+          <strong>400</strong>
+          <span>poin maksimum</span>
+        </div>
+      </aside>
+      <main class="login-main">
+        <div class="login-head">
+          <span class="eyebrow">Portal akses</span>
+          <h2>Masuk ke Sistem</h2>
+          <p>Pilih akun demo atau gunakan email dan password.</p>
+        </div>
+        <div id="loginError" class="alert error hidden"></div>
+        <form id="loginForm" class="login-form">
+          <label>Email
+            <input id="loginEmail" type="email" autocomplete="username" placeholder="nama@institusi.ac.id">
+          </label>
+          <label>Password
+            <div class="password-wrap">
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password">
+              <button id="togglePassword" type="button" aria-label="Tampilkan password">Tampilkan</button>
+            </div>
+          </label>
+          <label class="check-inline"><input id="rememberMe" type="checkbox"> Ingat sesi saya</label>
+          <button class="primary-btn" type="submit">Masuk ke dashboard</button>
+        </form>
+        <div class="demo-section">
+          <span class="eyebrow">Akun demo</span>
+          <div class="demo-grid">
+            <button type="button" class="demo-card" data-role="prodi">
+              <span class="demo-avatar amber">PR</span>
+              <span><strong>Program Studi</strong><small>Kelola skor dan bukti</small></span>
+            </button>
+            <button type="button" class="demo-card" data-role="auditor">
+              <span class="demo-avatar blue">AU</span>
+              <span><strong>Auditor Eksternal</strong><small>Verifikasi dan revisi</small></span>
+            </button>
+            <button type="button" class="demo-card" data-role="admin">
+              <span class="demo-avatar green">SA</span>
+              <span><strong>Super Admin</strong><small>Akses penuh dan user</small></span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark small">LAM</div>
+        <div><strong>Akreditasi</strong><small>Unggul Simulator</small></div>
+        <button id="closeSidebar" class="icon-btn close-only" type="button" aria-label="Tutup menu">&times;</button>
+      </div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-tab="dashboard"><span>⌂</span> Dashboard</button>
+        <button class="nav-item" data-tab="criteria"><span>▦</span> 7 Kriteria</button>
+        <button class="nav-item" data-tab="requirements"><span>✓</span> Syarat Perlu</button>
+        <button class="nav-item" data-tab="gap"><span>↗</span> Gap Analysis</button>
+        <button id="navUsers" class="nav-item hidden" data-tab="users"><span>♙</span> Manajemen User</button>
+      </nav>
+      <div class="preset-box">
+        <span class="eyebrow">Preset skenario</span>
+        <button class="preset-btn" data-preset="unggul5">Unggul 5 Tahun</button>
+        <button class="preset-btn" data-preset="unggul3">Unggul 3 Tahun</button>
+        <button class="preset-btn" data-preset="borderline">Borderline</button>
+        <button class="preset-btn" data-preset="perbaikan">Perlu Perbaikan</button>
+      </div>
+      <div class="sidebar-profile">
+        <div id="profileAvatar" class="profile-avatar">PR</div>
+        <div class="profile-copy"><strong id="profileName">Tim Prodi</strong><small id="profileEmail">prodi@itsb.ac.id</small></div>
+        <button id="logoutBtn" class="icon-btn" type="button" title="Keluar">↪</button>
+      </div>
+    </aside>
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="openSidebar" class="icon-btn menu-only" type="button" aria-label="Buka menu">☰</button>
+        <div>
+          <h2 id="pageTitle">Dashboard Ringkasan</h2>
+          <p id="pageSubtitle">Verdict, capaian skor, bukti, dan verifikasi</p>
+        </div>
+        <div class="top-actions">
+          <span id="roleBadge" class="role-badge">PRODI</span>
+          <button id="exportBtn" class="secondary-btn" type="button">Export CSV</button>
+          <button id="printBtn" class="primary-btn small" type="button">Cetak PDF</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="form-strip">
+            <label>Program Studi<input id="inputProdi" type="text" placeholder="Nama program studi"></label>
+            <label>Perguruan Tinggi<input id="inputPT" type="text" placeholder="Nama perguruan tinggi"></label>
+            <label>Jenjang
+              <select id="selectJenjang">
+                <option value="S1">Sarjana (S1)</option>
+                <option value="D4">Sarjana Terapan (D4)</option>
+                <option value="D3">Diploma Tiga (D3)</option>
+                <option value="S2">Magister (S2)</option>
+                <option value="S3">Doktor (S3)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="verdict-grid">
+            <article id="verdictCard" class="verdict-card">
+              <span class="eyebrow">Status simulasi</span>
+              <h3 id="verdictTitle">TERAKREDITASI</h3>
+              <p id="verdictReason">Lengkapi data untuk mendapatkan hasil akhir.</p>
+              <div class="score-line"><strong id="totalScore">0.00</strong><span>/ 400 poin</span></div>
+            </article>
+            <article class="metric-card"><span class="metric-icon amber">7</span><div><small>Rata-rata kriteria</small><strong id="criteriaAverage">0.00%</strong></div></article>
+            <article class="metric-card"><span class="metric-icon blue">↗</span><div><small>Bukti terpenuhi</small><strong id="evidenceProgress">0/28</strong></div></article>
+            <article class="metric-card"><span class="metric-icon green">✓</span><div><small>Terverifikasi</small><strong id="verifiedProgress">0/28</strong></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-head"><div><span class="eyebrow">Pencapaian</span><h3>Radar 7 Kriteria</h3></div></div>
+              <div id="radarChart" class="chart radar-chart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><span class="eyebrow">Distribusi</span><h3>Poin per Kriteria</h3></div></div>
+              <div id="barChart" class="chart bar-chart"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Ringkasan</span><h3>Syarat Perlu</h3></div></div>
+            <div id="requirementSummary" class="requirement-summary"></div>
+          </article>
+        </section>
+
+        <section id="tab-criteria" class="tab-panel hidden">
+          <div class="toolbar">
+            <div id="criteriaFilters" class="filters">
+              <button class="filter-btn active" data-filter="all">Semua</button>
+              <button class="filter-btn" data-filter="no_evidence">Belum Bukti</button>
+              <button class="filter-btn" data-filter="pending">Menunggu</button>
+              <button class="filter-btn" data-filter="revision">Revisi</button>
+              <button class="filter-btn" data-filter="verified">Terverifikasi</button>
+            </div>
+            <div><button id="expandCriteria" class="text-btn" type="button">Buka semua</button><button id="collapseCriteria" class="text-btn" type="button">Tutup semua</button></div>
+          </div>
+          <div id="criteriaAccordion" class="accordion"></div>
+        </section>
+
+        <section id="tab-requirements" class="tab-panel hidden">
+          <div class="toolbar"><div><span class="eyebrow">Checklist kelengkapan</span><h3>Syarat Perlu A & B</h3></div><button id="toggleRequirementDetails" class="secondary-btn" type="button">Tampilkan detail</button></div>
+          <div id="requirementsList" class="requirements-list"></div>
+        </section>
+
+        <section id="tab-gap" class="tab-panel hidden">
+          <div id="gapAlerts" class="gap-alerts"></div>
+          <div class="gap-grid">
+            <article class="panel"><div class="panel-head"><div><span class="eyebrow">Belum ada bukti</span><h3 id="noEvidenceCount">0 Butir</h3></div></div><div id="noEvidenceList" class="gap-list"></div></article>
+            <article class="panel"><div class="panel-head"><div><span class="eyebrow">Perlu revisi auditor</span><h3 id="revisionCount">0 Butir</h3></div></div><div id="revisionList" class="gap-list"></div></article>
+          </div>
+          <article class="panel table-panel">
+            <div class="panel-head"><div><span class="eyebrow">Prioritas peningkatan</span><h3>Butir dengan Skor &lt; 4</h3></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Butir</th><th>Kriteria</th><th>Skor</th><th>Potensi Poin</th><th>Status</th></tr></thead><tbody id="gapTable"></tbody></table></div>
+          </article>
+        </section>
+
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="toolbar">
+            <div class="user-filters"><input id="userSearch" type="search" placeholder="Cari nama atau email"><select id="roleFilter"><option value="">Semua role</option><option value="prodi">Program Studi</option><option value="auditor">Auditor</option><option value="admin">Super Admin</option></select><select id="statusFilter"><option value="">Semua status</option><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></div>
+            <button id="addUserBtn" class="primary-btn small" type="button">+ Tambah User</button>
+          </div>
+          <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>User</th><th>Unit Kerja</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="usersTable"></tbody></table></div></article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"><span id="toastIcon">✓</span><p id="toastText"></p><button id="closeToast" type="button">&times;</button></div>
+
+  <dialog id="previewModal" class="modal">
+    <div class="modal-card"><div class="modal-head"><div><span class="eyebrow">Pratinjau bukti</span><h3 id="previewTitle">Dokumen</h3></div><button id="closePreview" class="icon-btn" type="button">&times;</button></div><div id="previewBody" class="preview-body"></div></div>
+  </dialog>
+
+  <dialog id="userModal" class="modal">
+    <form id="userForm" class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">Pengaturan akun</span><h3 id="userModalTitle">Tambah User</h3></div><button id="closeUserModal" class="icon-btn" type="button">&times;</button></div>
+      <input id="editUserId" type="hidden">
+      <div class="form-grid">
+        <label>Nama Lengkap<input id="userName" required type="text"></label>
+        <label>Email<input id="userEmail" required type="email"></label>
+        <label>Unit Kerja<input id="userUnit" type="text"></label>
+        <label>Role<select id="userRole"><option value="prodi">Program Studi</option><option value="auditor">Auditor Eksternal</option><option value="admin">Super Admin</option></select></label>
+        <label>Status<select id="userStatus"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></label>
+        <label>Password<input id="userPassword" type="password" placeholder="Kosongkan saat mengedit"></label>
+      </div>
+      <div class="modal-actions"><button id="cancelUserModal" class="secondary-btn" type="button">Batal</button><button class="primary-btn small" type="submit">Simpan User</button></div>
+    </form>
+  </dialog>
+
+  <script src="./src/app.js"></script>
+</body>
+</html>
