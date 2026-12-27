@@ -14,7 +14,7 @@ Aplikasi web statis untuk mensimulasikan kelayakan akreditasi LAM Teknik 2025 be
 - Export CSV dan cetak PDF
 - Responsif untuk desktop dan mobile
 
-## Menjalankan
+## Menjalankan di Lokal Computer menggunakan  VSC
 ```bash
 cd lam-teknik-simulator
 npm start
