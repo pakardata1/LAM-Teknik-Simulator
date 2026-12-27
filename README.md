@@ -36,25 +36,10 @@ Pilih menu:
 Terminal → New Terminal
 
 Jalankan:
-
     git init
     git add .
     git commit -m "Initial commit"
-
-
-## Hubungkan dengan GitHub
-
-1. Buka GitHub.
-2. Buat repository bernama dashboard-course.
-3. Kembali ke Terminal VS Code.
-4. Jalankan perintah berikut (ganti USERNAME dengan username GitHub Anda).
-   
-   - git branch -M main
-   - git remote add origin https://github.com/pakardata1/LAM-Teknik-Simulator.git
-   - git add .
-   - git commit -m "Initial commit"
-   - git push -u origin main
-
+    git push -u origin main
 
 ## Deploy ke Streamlit Cloud
 Buka Streamlit Community Cloud ---> https://share.streamlit.io.
