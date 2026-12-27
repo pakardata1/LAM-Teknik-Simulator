@@ -47,8 +47,8 @@ Buka Streamlit Community Cloud ---> https://share.streamlit.io.
 
 Pilih:
 
-- Repository: dashboard-course
+- Repository: Pilih di akun Github anda
 - Branch: main
-- Main file path: sesi1/app_hello.py
+- Main file path: pilih folder repository yang sesuai
 
 Klik Deploy.
