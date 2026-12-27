@@ -267,7 +267,7 @@ function indicatorRow(ind) {
   const ev = state.evidence[ind.id] || { link: '', files: [] };
   const ver = state.verify[ind.id] || { status: 'pending', note: '' };
   const score = Number(state.scores[ind.id] ?? 1);
-  const files = (ev.files || []).map((f,i) => `<button class="file-chip" type="button" data-preview="${ind.id}" data-file="${i}" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</button>`).join('');
+  const files = (ev.files || []).map((f,i) => `<button class="file-chip" type="button" data-preview="${ind.id}" data-file="${i}" title="Pratinjau ${escapeHtml(f.name)}">${escapeHtml(f.name)}</button>`).join('');
   return `<div class="indicator-row" data-indicator="${ind.id}">
     <div class="indicator-name"><strong>${ind.code} — ${ind.title}</strong><small>${ind.critName}</small></div>
     <div class="score-control"><input data-score="${ind.id}" type="number" min="1" max="4" step=".01" value="${score.toFixed(2)}" ${canEdit() ? '' : 'disabled'}><span>/ 4.00</span></div>
@@ -307,15 +307,72 @@ function bindCriteriaEvents() {
   document.querySelectorAll('[data-preview]').forEach(btn => btn.onclick = () => previewFile(btn.dataset.preview, Number(btn.dataset.file)));
 }
 
-function previewFile(indId, fileIndex) {
+async function previewFile(indId, fileIndex) {
   const ind = indicators.find(i => i.id === indId);
   const file = state.evidence[indId]?.files?.[fileIndex];
-  if (!file) return;
+  if (!file || !ind) return;
   document.getElementById('previewTitle').textContent = `${ind.code} — ${file.name}`;
   const body = document.getElementById('previewBody');
-  if (file.type?.startsWith('image/')) body.innerHTML = `<img src="${file.dataUrl}" alt="${escapeHtml(file.name)}">`;
-  else if (file.type === 'application/pdf') body.innerHTML = `<iframe src="${file.dataUrl}" title="${escapeHtml(file.name)}"></iframe>`;
-  else body.innerHTML = `<div class="preview-placeholder"><div><strong>${escapeHtml(file.name)}</strong><p>Pratinjau tidak tersedia untuk tipe file ini.</p></div></div>`;
+  body.replaceChildren();
+  const tools = document.createElement('div');
+  tools.className = 'preview-tools';
+  const download = document.createElement('a');
+  download.className = 'secondary-btn';
+  download.href = file.dataUrl;
+  download.download = file.name;
+  download.textContent = 'Unduh berkas';
+  tools.append(download);
+  const stage = document.createElement('div');
+  stage.className = 'preview-stage';
+  body.append(tools, stage);
+
+  const type = file.type || '';
+  const extension = file.name.split('.').pop()?.toLowerCase();
+  const isText = type.startsWith('text/') || ['csv', 'json', 'log', 'md', 'xml'].includes(extension);
+  if (type.startsWith('image/')) {
+    const image = document.createElement('img');
+    image.src = file.dataUrl;
+    image.alt = file.name;
+    stage.append(image);
+  } else if (type === 'application/pdf' || extension === 'pdf') {
+    const frame = document.createElement('iframe');
+    frame.src = file.dataUrl;
+    frame.title = `Pratinjau ${file.name}`;
+    stage.append(frame);
+  } else if (type.startsWith('audio/')) {
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.src = file.dataUrl;
+    stage.append(audio);
+  } else if (type.startsWith('video/')) {
+    const video = document.createElement('video');
+    video.controls = true;
+    video.src = file.dataUrl;
+    stage.append(video);
+  } else if (isText) {
+    try {
+      const response = await fetch(file.dataUrl);
+      if (!response.ok) throw new Error(`Gagal membaca berkas (${response.status}).`);
+      const preview = document.createElement('pre');
+      preview.className = 'text-preview';
+      preview.textContent = await response.text();
+      stage.append(preview);
+    } catch (error) {
+      stage.textContent = error instanceof Error ? error.message : 'Berkas tidak dapat dibaca.';
+      showToast('Berkas tidak dapat ditampilkan. Silakan unduh untuk membukanya.');
+    }
+  } else {
+    const message = document.createElement('div');
+    message.className = 'preview-placeholder';
+    const content = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = file.name;
+    const description = document.createElement('p');
+    description.textContent = 'Pratinjau langsung belum tersedia untuk tipe berkas ini. Unduh berkas untuk membukanya.';
+    content.append(name, description);
+    message.append(content);
+    stage.append(message);
+  }
   document.getElementById('previewModal').showModal();
 }
 
@@ -441,6 +498,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('collapseCriteria').onclick = () => { criteria.forEach(c => state.openCriteria[c.id]=false); saveState(); renderCriteria(); };
   document.getElementById('toggleRequirementDetails').onclick = () => { const hasClosed=requirements.some(r=>!state.openRequirements[`r_${r.part}_${r.num}`]); requirements.forEach(r=>state.openRequirements[`r_${r.part}_${r.num}`]=hasClosed); renderRequirements(); };
   document.getElementById('closePreview').onclick = () => document.getElementById('previewModal').close();
+  document.getElementById('previewModal').onclick = event => {
+    if (event.target === event.currentTarget) event.currentTarget.close();
+  };
   document.getElementById('closeToast').onclick = () => document.getElementById('toast').classList.add('hidden');
   document.getElementById('exportBtn').onclick = exportCsv;
   document.getElementById('printBtn').onclick = () => window.print();
