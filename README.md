@@ -50,7 +50,7 @@ Jalankan:
 4. Jalankan perintah berikut (ganti USERNAME dengan username GitHub Anda).
    
    - git branch -M main
-   - git remote add origin https://github.com/USERNAME/dashboard-course.git
+   - git remote add origin https://github.com/pakardata1/LAM-Teknik-Simulator.git
    - git add .
    - git commit -m "Initial commit"
    - git push -u origin main
