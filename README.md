@@ -114,11 +114,8 @@ Klik Deploy.
    - git add .
    - git commit -m "Initial commit"
    - git push -u origin main
-<<<<<<< HEAD
->>>>>>> 0076198 (Initial commit)
-=======
 
 ## Link Website Netlify
 
 https://lam-teknik-simulator.netlify.app
->>>>>>> 0f942a5 (Initial commit)
+
