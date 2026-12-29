@@ -29,6 +29,7 @@
           <p>Pilih akun demo atau gunakan email dan password.</p>
         </div>
         <div id="loginError" class="alert error hidden"></div>
+        <div id="storageModeNotice" class="alert amber hidden"></div>
         <form id="loginForm" class="login-form">
           <label>Email
             <input id="loginEmail" type="email" autocomplete="username" placeholder="nama@institusi.ac.id">
@@ -42,7 +43,7 @@
           <label class="check-inline"><input id="rememberMe" type="checkbox"> Ingat sesi saya</label>
           <button class="primary-btn" type="submit">Masuk ke dashboard</button>
         </form>
-        <div class="demo-section">
+        <div id="demoSection" class="demo-section">
           <span class="eyebrow">Akun demo</span>
           <div class="demo-grid">
             <button type="button" class="demo-card" data-role="prodi">
@@ -52,10 +53,6 @@
             <button type="button" class="demo-card" data-role="auditor">
               <span class="demo-avatar blue">AU</span>
               <span><strong>Auditor Eksternal</strong><small>Verifikasi dan revisi</small></span>
-            </button>
-            <button type="button" class="demo-card" data-role="admin">
-              <span class="demo-avatar green">SA</span>
-              <span><strong>Super Admin</strong><small>Akses penuh dan user</small></span>
             </button>
           </div>
         </div>
@@ -72,7 +69,10 @@
       </div>
       <nav class="side-nav">
         <button class="nav-item active" data-tab="dashboard"><span>⌂</span> Dashboard</button>
-        <button class="nav-item" data-tab="criteria"><span>▦</span> 7 Kriteria</button>
+        <button class="nav-item" data-tab="criteria" aria-controls="criteriaSubnav" aria-expanded="false"><span aria-hidden="true">▦</span><span class="nav-label">7 Kriteria</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+        <div id="criteriaSubnav" class="criteria-subnav hidden" aria-label="Subbab kriteria"></div>
+        <button id="navFiles" class="nav-item hidden" data-tab="files"><span>▤</span> File Bukti</button>
+        <button id="navCriteriaAdmin" class="nav-item hidden" data-tab="criteriaAdmin"><span>⚙</span> Manajemen Kriteria</button>
         <button class="nav-item" data-tab="requirements"><span>✓</span> Syarat Perlu</button>
         <button class="nav-item" data-tab="gap"><span>↗</span> Gap Analysis</button>
         <button id="navUsers" class="nav-item hidden" data-tab="users"><span>♙</span> Manajemen User</button>
@@ -101,6 +101,7 @@
         </div>
         <div class="top-actions">
           <span id="roleBadge" class="role-badge">PRODI</span>
+          <span id="saveStatus" class="save-status" role="status" aria-live="polite">Perubahan tersimpan</span>
           <button id="exportBtn" class="secondary-btn" type="button">Export CSV</button>
           <button id="printBtn" class="primary-btn small" type="button">Cetak PDF</button>
         </div>
@@ -127,7 +128,7 @@
               <span class="eyebrow">Status simulasi</span>
               <h3 id="verdictTitle">TERAKREDITASI</h3>
               <p id="verdictReason">Lengkapi data untuk mendapatkan hasil akhir.</p>
-              <div class="score-line"><strong id="totalScore">0.00</strong><span>/ 400 poin</span></div>
+              <div class="score-line"><strong id="totalScore">0.00</strong><span>/ <span id="totalMax">400 poin</span></span></div>
             </article>
             <article class="metric-card"><span class="metric-icon amber">7</span><div><small>Rata-rata kriteria</small><strong id="criteriaAverage">0.00%</strong></div></article>
             <article class="metric-card"><span class="metric-icon blue">↗</span><div><small>Bukti terpenuhi</small><strong id="evidenceProgress">0/28</strong></div></article>
@@ -136,7 +137,7 @@
 
           <div class="dashboard-grid">
             <article class="panel">
-              <div class="panel-head"><div><span class="eyebrow">Pencapaian</span><h3>Radar 7 Kriteria</h3></div></div>
+              <div class="panel-head"><div><span class="eyebrow">Pencapaian</span><h3 id="radarTitle">Radar 7 Kriteria</h3></div></div>
               <div id="radarChart" class="chart radar-chart"></div>
             </article>
             <article class="panel">
@@ -146,7 +147,7 @@
           </div>
 
           <article class="panel">
-            <div class="panel-head"><div><span class="eyebrow">Ringkasan</span><h3>Syarat Perlu</h3></div></div>
+            <div class="panel-head"><div><span class="eyebrow">Ringkasan</span><h3>Syarat Perlu</h3></div><button id="openRequirementsPage" class="secondary-btn" type="button">Lihat checklist</button></div>
             <div id="requirementSummary" class="requirement-summary"></div>
           </article>
         </section>
@@ -160,14 +161,25 @@
               <button class="filter-btn" data-filter="revision">Revisi</button>
               <button class="filter-btn" data-filter="verified">Terverifikasi</button>
             </div>
-            <div><button id="expandCriteria" class="text-btn" type="button">Buka semua</button><button id="collapseCriteria" class="text-btn" type="button">Tutup semua</button></div>
           </div>
+          <div id="submissionPanel" class="submission-panel"></div>
           <div id="criteriaAccordion" class="accordion"></div>
         </section>
 
         <section id="tab-requirements" class="tab-panel hidden">
           <div class="toolbar"><div><span class="eyebrow">Checklist kelengkapan</span><h3>Syarat Perlu A & B</h3></div><button id="toggleRequirementDetails" class="secondary-btn" type="button">Tampilkan detail</button></div>
           <div id="requirementsList" class="requirements-list"></div>
+        </section>
+
+        <section id="tab-files" class="tab-panel hidden">
+          <div class="toolbar">
+            <div><span class="eyebrow">Repository bukti</span><h3>File Bukti</h3></div>
+            <div class="file-toolbar-actions"><input id="fileSearch" type="search" placeholder="Cari nama file atau indikator"><button id="refreshEvidenceFiles" class="secondary-btn" type="button">Muat ulang</button></div>
+          </div>
+          <article class="panel table-panel">
+            <div id="filesStorageNotice" class="file-storage-notice hidden"></div>
+            <div class="table-wrap"><table><thead><tr><th>Nama File</th><th>Indikator</th><th>Pengunggah</th><th>Ukuran</th><th>Diunggah</th><th>Aksi</th></tr></thead><tbody id="evidenceFilesTable"></tbody></table></div>
+          </article>
         </section>
 
         <section id="tab-gap" class="tab-panel hidden">
@@ -180,6 +192,12 @@
             <div class="panel-head"><div><span class="eyebrow">Prioritas peningkatan</span><h3>Butir dengan Skor &lt; 4</h3></div></div>
             <div class="table-wrap"><table><thead><tr><th>Butir</th><th>Kriteria</th><th>Skor</th><th>Potensi Poin</th><th>Status</th></tr></thead><tbody id="gapTable"></tbody></table></div>
           </article>
+        </section>
+
+        <section id="tab-criteriaAdmin" class="tab-panel hidden">
+          <div class="toolbar"><div><span class="eyebrow">Konfigurasi penilaian</span><h3>Kriteria dan indikator</h3></div><button id="addCriterionBtn" class="primary-btn small" type="button">+ Tambah Kriteria</button></div>
+          <div class="alert amber">Pengarsipan menyembunyikan kriteria/indikator dari simulasi tanpa menghapus skor dan bukti yang sudah tersimpan. Super Admin tetap dapat memulihkannya.</div>
+          <div id="adminCriteriaList" class="admin-criteria-list"></div>
         </section>
 
         <section id="tab-users" class="tab-panel hidden">
@@ -215,6 +233,39 @@
     </form>
   </dialog>
 
+  <dialog id="criterionModal" class="modal">
+    <form id="criterionForm" class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">Pengaturan kriteria</span><h3 id="criterionModalTitle">Tambah Kriteria</h3></div><button id="closeCriterionModal" class="icon-btn" type="button">&times;</button></div>
+      <input id="editCriterionId" type="hidden">
+      <div class="form-grid">
+        <label>Kode Kriteria<input id="criterionCode" required type="text" placeholder="K8"></label>
+        <label>Nama Kriteria<input id="criterionName" required type="text"></label>
+        <label>Nama Singkat<input id="criterionShort" required type="text"></label>
+        <label>Bobot<input id="criterionWeight" required type="number" min="0.01" step="0.01"></label>
+        <div id="initialIndicatorFields" class="form-grid full-width">
+          <label>Kode indikator awal<input id="initialIndicatorCode" type="text" placeholder="K8.1"></label>
+          <label>Nama indikator awal<input id="initialIndicatorTitle" type="text"></label>
+        </div>
+      </div>
+      <div class="modal-actions"><button id="cancelCriterionModal" class="secondary-btn" type="button">Batal</button><button class="primary-btn small" type="submit">Simpan Kriteria</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="indicatorModal" class="modal">
+    <form id="indicatorForm" class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">Pengaturan indikator</span><h3 id="indicatorModalTitle">Tambah Indikator</h3></div><button id="closeIndicatorModal" class="icon-btn" type="button">&times;</button></div>
+      <input id="indicatorCriterionId" type="hidden">
+      <input id="editIndicatorIndex" type="hidden">
+      <div class="form-grid">
+        <label>Kode Indikator<input id="indicatorCode" required type="text" placeholder="K1.5"></label>
+        <label>Nama Indikator<input id="indicatorTitle" required type="text"></label>
+      </div>
+      <div class="modal-actions"><button id="cancelIndicatorModal" class="secondary-btn" type="button">Batal</button><button class="primary-btn small" type="submit">Simpan Indikator</button></div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./src/supabase-config.js"></script>
   <script src="./src/app.js"></script>
 </body>
 </html>

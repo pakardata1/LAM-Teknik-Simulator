@@ -1,0 +1,4 @@
+project_id = "lam-teknik-simulator"
+
+[functions.admin-users]
+verify_jwt = true
